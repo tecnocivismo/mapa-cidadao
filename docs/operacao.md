@@ -45,4 +45,8 @@ O Worker live `pinheiro-respostas-api` possui binding D1 `MAPA_DB` para o mesmo 
 
 Os buckets R2 `mapa-cidadao` e `pinheiro-dados` existem em `Standard`, localização `ENAM`; ambos têm apenas a regra para abortar multipart incompleto após sete dias. A primeira página agregada de `mapa-cidadao` retornou 1 objeto e 657 bytes, sem total autoritativo. A primeira página de `pinheiro-dados` retornou 1.000 objetos e 311.166.255 bytes e foi truncada, portanto há mais objetos e a paginação completa está pendente. Não foram retornadas chaves nem corpos. Não houve leitura de detalhes individuais de D1, fotos ou PDFs. A configuração efetiva de bindings Pages não ficou exposta na API consultada.
 
-O relatório central, com ownership, fontes, drift e pendências, está em `docs/dados-e-infraestrutura-compartilhada.md` no repositório do Portal. Nenhuma alteração em D1/R2, backup, restauração, deploy ou limpeza foi feita.
+O relatório central, com ownership, fontes, drift e pendências, está em `docs/dados-e-infraestrutura-compartilhada.md` no repositório do Portal. Nenhuma alteração em D1/R2, backup, restauração ou limpeza foi feita.
+
+## Build e verificações automatizadas
+
+O `static/robots.txt` anuncia os dois sitemaps sob o domínio canônico `mapa-cidadao.tecnocivismo.com.br`. A regressão `node --test tests/security.test.cjs` protege esse host; os testes Python cobrem o publicador. O workflow `.github/workflows/quality.yml` compila com Hugo Extended e executa as suítes Node e Python em pushes e pull requests. Build e testes não acessam nem gravam em D1/R2.

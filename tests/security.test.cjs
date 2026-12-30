@@ -69,3 +69,10 @@ test("seed demonstrativo nunca marca registros de exemplo como publicados", () =
   assert.match(seed, /DELETE FROM mapa_opinioes\s+WHERE fonte_url LIKE 'https:\/\/exemplo\.invalid\/%';/);
   assert.match(seed, /DELETE FROM mapa_acoes\s+WHERE fonte_url LIKE 'https:\/\/exemplo\.invalid\/%';/);
 });
+
+test("robots.txt anuncia sitemaps no domínio canônico do Mapa", () => {
+  const robots = fs.readFileSync(path.join(root, "static/robots.txt"), "utf8");
+  assert.match(robots, /^Sitemap: https:\/\/mapa-cidadao\.tecnocivismo\.com\.br\/sitemap\.xml$/m);
+  assert.match(robots, /^Sitemap: https:\/\/mapa-cidadao\.tecnocivismo\.com\.br\/sitemap-casos\.xml$/m);
+  assert.doesNotMatch(robots, /pinheiro-ma\.pages\.dev/);
+});
