@@ -9,7 +9,7 @@ Não temos vínculo oficial com a prefeitura nem com a Câmara. O projeto é ind
 
 ## De onde vêm os casos
 
-Os casos são levantados e cadastrados **manualmente pela equipe do projeto**, a partir de registros públicos, fotos e relatos recebidos pelo [formulário externo do Google Forms](https://forms.gle/cgoQh2tKFUuDSM2L8) ou pelos canais do projeto. O envio não abre protocolo oficial nem publica o caso automaticamente.
+Os casos são levantados e cadastrados **manualmente pela equipe do projeto**, a partir de registros públicos, fotos e relatos recebidos pelo [formulário externo do Google Forms](https://forms.gle/cgoQh2tKFUuDSM2L8) ou pelos canais do projeto. O repositório atual não implementa sincronização automática do Forms/Sheets com o banco do Mapa. O envio não abre protocolo oficial nem publica o caso automaticamente.
 
 Cada ficha é revisada antes de entrar no ar. Quando um caso é confirmado, a equipe registra a foto, a localização, o ofício enviado e acompanha o prazo de resposta.
 

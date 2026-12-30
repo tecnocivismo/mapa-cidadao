@@ -28,21 +28,49 @@ MC.criarMapa = function (container, opts) {
   var acoesLayer = L.layerGroup().addTo(map);
   var acoesVisiveis = opts.acoes !== false;
 
+  function elemento(tag, classe, texto) {
+    var node = document.createElement(tag);
+    if (classe) node.className = classe;
+    if (texto != null) node.textContent = String(texto);
+    return node;
+  }
+
   function popupProblema(p) {
     var st = MC.status(p.status);
-    var foto = p.capa ? '<img src="' + MC.esc(p.capa) + '" alt="">' : "";
-    var cam = p.tem_indicacao ? '<span class="stamp st-cam" style="margin-top:4px">Na Câmara</span>' : "";
-    return '<div class="map-popup">' + foto +
-      '<h4>' + MC.esc(p.titulo) + '</h4>' +
-      '<div class="meta">' + MC.esc(p.codigo) + ' · ' + MC.esc(p.bairro) + ' · ' + MC.esc(MC.fmtData(p.data_relato)) + '</div>' +
-      '<div style="margin-top:5px"><span class="stamp ' + st.st + '">' + st.l + '</span> ' + cam + '</div>' +
-      '<a href="' + MC.casoUrl(p.codigo) + '">Abrir a ficha →</a></div>';
+    var popup = elemento("div", "map-popup");
+    var foto = MC.capaUrl(p.capa);
+    if (foto) {
+      var img = elemento("img");
+      img.src = foto;
+      img.alt = "";
+      popup.appendChild(img);
+    }
+    popup.appendChild(elemento("h4", "", p.titulo));
+    popup.appendChild(elemento("div", "meta", [p.codigo, p.bairro, MC.fmtData(p.data_relato)].filter(Boolean).join(" · ")));
+    var selos = elemento("div");
+    selos.style.marginTop = "5px";
+    selos.appendChild(elemento("span", "stamp " + st.st, st.l));
+    if (p.tem_indicacao) {
+      var cam = elemento("span", "stamp st-cam", "Na Câmara");
+      cam.style.marginTop = "4px";
+      selos.appendChild(document.createTextNode(" "));
+      selos.appendChild(cam);
+    }
+    popup.appendChild(selos);
+    var link = elemento("a", "", "Abrir a ficha →");
+    link.href = MC.casoUrl(p.codigo);
+    popup.appendChild(link);
+    return popup;
   }
 
   function popupAcao(a, p) {
-    return '<div class="map-popup"><h4>' + MC.esc(a.titulo) + '</h4>' +
-      '<div class="meta">Ação da prefeitura · ' + MC.esc(a.status) + ' · ' + MC.esc(MC.fmtData(a.data)) + '</div>' +
-      '<a href="' + MC.casoUrl(p.codigo) + '">Ver no caso ' + MC.esc(p.codigo) + ' →</a></div>';
+    var popup = elemento("div", "map-popup");
+    popup.appendChild(elemento("h4", "", a.titulo));
+    popup.appendChild(elemento("div", "meta", ["Ação da prefeitura", a.status, MC.fmtData(a.data)].filter(Boolean).join(" · ")));
+    var link = elemento("a", "", "Ver no caso " + String(p.codigo == null ? "" : p.codigo) + " →");
+    link.href = MC.casoUrl(p.codigo);
+    popup.appendChild(link);
+    return popup;
   }
 
   function pinProblema(p, i) {
@@ -75,14 +103,16 @@ MC.criarMapa = function (container, opts) {
     limpar();
     problemas = problemas || [];
     var validos = problemas.filter(function (p) {
-      return typeof p.lat === "number" && typeof p.lng === "number";
+      return Number.isFinite(p.lat) && Number.isFinite(p.lng) &&
+        p.lat >= -90 && p.lat <= 90 && p.lng >= -180 && p.lng <= 180;
     });
     validos.forEach(function (p, i) {
       pinProblema(p, i).addTo(problemasLayer);
     });
     (acoes || []).forEach(function (a) {
       var p = a.problema;
-      if (!p || typeof p.lat !== "number") return;
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lng) ||
+          p.lat < -90 || p.lat > 90 || p.lng < -180 || p.lng > 180) return;
       pinAcao(a, p).addTo(acoesLayer);
     });
     if (validos.length) {

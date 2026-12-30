@@ -68,7 +68,9 @@
     }
     $("lista").innerHTML = f.map(function (p) {
       var st = MC.status(p.status);
-      var aberto = p.status === "resolvido" ? "resolvido" : "aberto há " + (p.dias_aberto || 0) + " dias";
+      var dias = Number(p.dias_aberto);
+      var diasAbertos = Number.isFinite(dias) ? Math.max(0, Math.floor(dias)) : 0;
+      var aberto = p.status === "resolvido" ? "resolvido" : "aberto há " + diasAbertos + " dias";
       return '<button class="ticket" type="button" data-codigo="' + MC.esc(p.codigo) + '">' +
         '<div class="thumb">' + MC.catEmoji(p.categoria) + '</div>' +
         '<div><div class="meta">' + MC.esc(p.codigo) + ' · ' + MC.esc(p.bairro) + ' · ' + aberto + '</div>' +
@@ -144,6 +146,7 @@
   function alternarStatus(btn) {
     Array.prototype.forEach.call(document.querySelectorAll("#f-status .chip"), function (c) {
       c.classList.toggle("on", c === btn);
+      c.setAttribute("aria-pressed", c === btn ? "true" : "false");
     });
     estado.status = btn.getAttribute("data-s") || "";
     render();

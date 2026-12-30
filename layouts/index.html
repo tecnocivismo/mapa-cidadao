@@ -1,9 +1,10 @@
 {{ define "main" }}
-<div class="wrap"><section class="view on" id="v-home">
+<div class="wrap"><section class="view on" id="v-home" aria-labelledby="manchete">
+  <noscript><p class="empty">Para consultar casos, filtros e o mapa, ative o JavaScript. O formulário de relato abre em serviço externo e o envio não publica casos automaticamente.</p></noscript>
   <div class="hero">
     <div>
       <div class="kicker">Painel da cidade</div>
-      <h2 id="manchete">Carregando os problemas…</h2>
+      <h1 class="hero-title" id="manchete">Carregando os problemas…</h1>
       <p>Cada problema tem foto, endereço e uma história pública: quem reportou, quando a prefeitura foi avisada, se a Câmara já cobrou e se alguém resolveu. Escolha um ponto no mapa ou um caso na lista para ver a ficha completa.</p>
       <div class="acts">
         <a class="btn" href="https://forms.gle/cgoQh2tKFUuDSM2L8" target="_blank" rel="noopener noreferrer">Relatar um problema</a>
@@ -34,10 +35,10 @@
         </select>
       </div>
       <div class="filters" id="f-status" role="group" aria-label="Situação">
-        <button class="chip on" data-s="" type="button">Todos</button>
-        <button class="chip" data-s="nao" type="button">Não notificado</button>
-        <button class="chip" data-s="notif" type="button">Notificado</button>
-        <button class="chip" data-s="resolvido" type="button">Resolvido</button>
+        <button class="chip on" data-s="" type="button" aria-pressed="true">Todos</button>
+        <button class="chip" data-s="nao" type="button" aria-pressed="false">Não notificado</button>
+        <button class="chip" data-s="notif" type="button" aria-pressed="false">Notificado</button>
+        <button class="chip" data-s="resolvido" type="button" aria-pressed="false">Resolvido</button>
       </div>
       <div class="filters">
         <button class="chip" id="f-cam" data-cam="1" type="button" aria-pressed="false">Só com indicação na Câmara</button>
@@ -49,7 +50,7 @@
         </select>
         <button class="chip" id="btn-csv" type="button">Baixar CSV</button>
       </div>
-      <p class="sec-sub" id="lista-status">Carregando…</p>
+      <p class="sec-sub" id="lista-status" role="status" aria-live="polite" aria-atomic="true">Carregando…</p>
       <div class="list" id="lista"></div>
     </aside>
 
@@ -60,7 +61,7 @@
       </div>
       <p class="sec-sub">Pinos coloridos pela situação. Quadradinho azul = indicação de vereador.</p>
       <div class="mapbox">
-        <div id="mapa-main"></div>
+        <div id="mapa-main" role="region" aria-label="Mapa interativo dos casos publicados em Pinheiro"></div>
         <div class="mapcap"><span>Pinheiro · MA</span><span>Arraste para explorar · clique no pino</span></div>
       </div>
       <div class="legend">

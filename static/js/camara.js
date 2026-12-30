@@ -7,14 +7,14 @@
     var st = MC.status(i.status);
     var antiga = i.status !== "resolvido" && Number(i.ano) <= new Date().getFullYear() - 1;
     return '<tr class="' + (antiga ? "old" : "") + '">' +
-      '<td><a href="' + MC.casoUrl(i.codigo) + '"><b style="font-family:var(--serif)">' + MC.esc(i.titulo) + '</b></a>' +
+      '<td><a href="' + MC.esc(MC.casoUrl(i.codigo)) + '"><b style="font-family:var(--serif)">' + MC.esc(i.titulo) + '</b></a>' +
       '<br><span class="mono" style="font-size:12px;color:var(--mute)">' + MC.esc(i.codigo) + ' · ' + MC.esc(i.bairro) + '</span></td>' +
       '<td>' + MC.esc(i.vereador || "Não identificado") + '</td>' +
       '<td class="mono">' + MC.esc(i.tipo) + ' nº ' + MC.esc(i.numero) + '/' + MC.esc(i.ano) +
       '<br><span style="color:var(--mute);font-size:12px">caso relatado em ' + MC.esc(MC.fmtData(i.data_relato)) + '</span></td>' +
       '<td><span class="stamp ' + st.st + '">' + st.l + '</span>' +
       (antiga ? '<span class="warn">Indicação de ano anterior sem andamento registrado</span>' : "") + '</td>' +
-      '<td><a class="ref" href="' + MC.leisUrl(i.slug) + '" target="_blank" rel="noopener">Ver no site de leis ↗</a></td>' +
+      '<td><a class="ref" href="' + MC.esc(MC.leisUrl(i.slug)) + '" target="_blank" rel="noopener noreferrer">Ver no site de leis ↗</a></td>' +
       '</tr>';
   }
 

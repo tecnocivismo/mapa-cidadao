@@ -56,8 +56,32 @@ window.MC = (function () {
   function casoUrl(codigo) { return "/caso/" + encodeURIComponent(codigo) + "/"; }
 
   function leisUrl(slug) {
-    if (!slug) return LEIS + "/proposicoes/";
-    return LEIS + "/proposicoes/" + encodeURIComponent(slug) + "/";
+    var base = LEIS + "/proposicoes/";
+    if (!slug) return base;
+    var valor = String(slug);
+    if (!/^[A-Za-z0-9_-]+$/.test(valor)) return base;
+    return base + encodeURIComponent(valor) + "/";
+  }
+
+  function externalUrl(value) {
+    try {
+      var url = new URL(String(value == null ? "" : value));
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+      return url.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function fotoUrl(id) {
+    var valor = String(id == null ? "" : id);
+    if (!/^[1-9]\d*$/.test(valor) || !Number.isSafeInteger(Number(valor))) return null;
+    return "/api/mapa/fotos/" + valor;
+  }
+
+  function capaUrl(value) {
+    var match = String(value == null ? "" : value).match(/^\/api\/mapa\/fotos\/([1-9]\d*)$/);
+    return match ? fotoUrl(match[1]) : null;
   }
 
   function estadoOficio(o) {
@@ -98,6 +122,7 @@ window.MC = (function () {
     STATUS: STATUS, LEIS: LEIS,
     getJSON: getJSON, esc: esc, fmtData: fmtData, diasDesde: diasDesde,
     status: status, catEmoji: catEmoji, casoUrl: casoUrl, leisUrl: leisUrl,
+    externalUrl: externalUrl, fotoUrl: fotoUrl, capaUrl: capaUrl,
     estadoOficio: estadoOficio, shareWhatsApp: shareWhatsApp, copiar: copiar,
     compartilhar: compartilhar, setRodapeData: setRodapeData
   };

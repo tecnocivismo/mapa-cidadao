@@ -13,7 +13,7 @@ status: "nao"                 # nao | notif | resolvido
 data_relato: "2026-11-28"
 # data_resolucao: "2026-12-10"
 apoios: 0
-publicado: 1
+publicado: 0                  # rascunho por padrão; mude para 1 somente após revisão
 
 descricao: |
   Descreva o problema em uma ou duas frases, com o que a foto mostra

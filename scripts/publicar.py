@@ -5,6 +5,7 @@ Publica um caso no Mapa Cidadão a partir de um arquivo YAML.
 Uso:
     python3 scripts/publicar.py dados/casos/MC-0009.yaml
     python3 scripts/publicar.py dados/casos/MC-0009.yaml --local
+    python3 scripts/publicar.py dados/casos/MC-0009.yaml --remote  # grava em D1/R2 de produção
     python3 scripts/publicar.py dados/casos/MC-0009.yaml --dry-run
 
 Pré-requisitos:
@@ -47,6 +48,15 @@ def sql(v):
     if isinstance(v, (int, float)):
         return str(v)
     return "'" + str(v).replace("'", "''") + "'"
+
+
+def publicacao_flag(registro, padrao=0):
+    valor = registro.get("publicado", padrao)
+    if isinstance(valor, bool):
+        return int(valor)
+    if isinstance(valor, int) and valor in (0, 1):
+        return valor
+    sys.exit("publicado deve ser 0/1 ou false/true")
 
 
 def run(cmd, dry=False):
@@ -119,7 +129,7 @@ def montar_sql(dados, chaves_foto):
             sql(dados["categoria"]), sql(dados["bairro"]),
             sql(dados["latitude"]), sql(dados["longitude"]), sql(dados.get("afeta")),
             sql(dados["status"]), sql(dados["data_relato"]), sql(dados.get("data_resolucao")),
-            sql(dados.get("apoios", 0)), sql(dados.get("publicado", 1)),
+            sql(dados.get("apoios", 0)), sql(publicacao_flag(dados)),
         ])
         + ") ON CONFLICT(codigo) DO UPDATE SET "
         + ", ".join([
@@ -142,7 +152,7 @@ def montar_sql(dados, chaves_foto):
     for chave, f in chaves_foto:
         linhas.append(
             "INSERT INTO mapa_fotos (problema_id, chave_r2, tipo, data_foto, publicado) VALUES ("
-            + ", ".join([pid, sql(chave), sql(f["tipo"]), sql(f.get("data_foto")), sql(f.get("publicado", 1))])
+            + ", ".join([pid, sql(chave), sql(f["tipo"]), sql(f.get("data_foto")), sql(publicacao_flag(f, publicacao_flag(dados)))])
             + ");"
         )
 
@@ -163,7 +173,7 @@ def montar_sql(dados, chaves_foto):
             + ", ".join([
                 pid, sql(e["data"]), sql(e["tipo"]), sql(e.get("descricao", "")),
                 sql(e.get("fonte_url")), sql(e.get("oficio_protocolo")), sql(e.get("materia_id")),
-                sql(e.get("publicado", 1)),
+                sql(publicacao_flag(e, publicacao_flag(dados))),
             ])
             + ");"
         )
@@ -175,7 +185,7 @@ def montar_sql(dados, chaves_foto):
                 sql(a["titulo"]), sql(a.get("esfera", "municipal")), sql(a["tipo"]), sql(a["status"]),
                 sql(a["data"]), sql(a["fato"]), sql(a["fonte_nome"]), sql(a["fonte_url"]),
                 sql(a.get("versao_prefeitura")), sql(a.get("proximos_passos")), pid,
-                sql(a.get("publicado", 1)),
+                sql(publicacao_flag(a, publicacao_flag(dados))),
             ])
             + ");"
         )
@@ -186,7 +196,7 @@ def montar_sql(dados, chaves_foto):
             acao = f"(SELECT id FROM mapa_acoes WHERE titulo = {sql(op['acao_titulo'])} AND problema_id = {pid} LIMIT 1)"
         linhas.append(
             "INSERT INTO mapa_opinioes (texto, data, fonte_url, acao_id, problema_id, publicado) VALUES ("
-            + ", ".join([sql(op["texto"]), sql(op["data"]), sql(op["fonte_url"]), acao, pid, sql(op.get("publicado", 1))])
+            + ", ".join([sql(op["texto"]), sql(op["data"]), sql(op["fonte_url"]), acao, pid, sql(publicacao_flag(op, publicacao_flag(dados)))])
             + ");"
         )
 
@@ -201,7 +211,9 @@ def montar_sql(dados, chaves_foto):
 def main():
     ap = argparse.ArgumentParser(description="Publica um caso no D1 e sobe as fotos ao R2.")
     ap.add_argument("yaml", help="arquivo YAML do caso")
-    ap.add_argument("--local", action="store_true", help="executa no D1 local do wrangler em vez do remoto")
+    destino = ap.add_mutually_exclusive_group()
+    destino.add_argument("--local", action="store_true", help="usa o D1 local (padrão)")
+    destino.add_argument("--remote", action="store_true", help="grava explicitamente no D1 e no R2 de produção")
     ap.add_argument("--db", default=os.environ.get("MAPA_DB", "pinheiro-dados"))
     ap.add_argument("--bucket", default=os.environ.get("MAPA_BUCKET", "mapa-cidadao"))
     ap.add_argument("--wrangler", default=os.environ.get("WRANGLER", "npx wrangler"))
@@ -211,6 +223,9 @@ def main():
     dados = carregar(args.yaml)
     base_dir = os.path.dirname(os.path.abspath(args.yaml))
     wrangler = args.wrangler.split()
+
+    if not args.remote and dados.get("fotos") and not args.dry_run:
+        sys.exit("No modo local (padrão), o script não envia fotos ao R2 remoto. Use --remote após revisão explícita ou --dry-run para conferir o SQL.")
 
     print(f"Publicando {dados['codigo']} — {dados['titulo']}")
     chaves = publicar_fotos(dados, base_dir, args.bucket, wrangler, args.dry_run)
@@ -228,12 +243,13 @@ def main():
 
     try:
         cmd = wrangler + ["d1", "execute", args.db, "--file=" + sql_path]
-        cmd.append("--local" if args.local else "--remote")
+        cmd.append("--remote" if args.remote else "--local")
         run(cmd)
     finally:
         os.unlink(sql_path)
 
-    print(f"OK: {dados['codigo']} publicado.")
+    situacao = "publicado" if publicacao_flag(dados) else "salvo como rascunho (publicado=0)"
+    print(f"OK: {dados['codigo']} {situacao}.")
 
 
 if __name__ == "__main__":

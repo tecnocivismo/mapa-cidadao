@@ -1,23 +1,25 @@
 {{ define "main" }}
-<div class="wrap"><section class="view on" id="v-autoridades">
+<div class="wrap"><section class="view on" id="v-autoridades" aria-labelledby="oficios-title">
+  <noscript><p class="empty">Ofícios e ações são carregados com JavaScript. Ative-o para consultar os registros; os relatos enviados pelo formulário passam por revisão manual.</p></noscript>
   <div class="kicker">Poder executivo · Ofícios enviados</div>
-  <h2 class="page-title">Ofícios enviados à prefeitura</h2>
+  <h1 class="page-title" id="oficios-title">Ofícios enviados à prefeitura</h1>
   <p class="sec-sub" style="font-size:16px;max-width:60ch">Cada ofício enviado, com protocolo, prazo e quantos dias a autoridade está devendo resposta.</p>
-  <p class="sec-sub" id="of-status">Carregando…</p>
+  <p class="sec-sub" id="of-status" role="status" aria-live="polite" aria-atomic="true">Carregando…</p>
   <div id="oficios"></div>
 </section>
 
-<section class="view on" id="v-acoes">
+<section class="view on" id="v-acoes" aria-labelledby="acoes-title">
   <div class="kicker">Poder executivo · Prefeitura</div>
-  <h2 class="page-title">O que a prefeitura está fazendo</h2>
+  <h2 class="page-title" id="acoes-title">O que a prefeitura está fazendo</h2>
   <p class="sec-sub" style="font-size:16px;max-width:65ch">Esta seção reúne registros oficiais e comunicados públicos sobre ações municipais. Publicações do site pessoal ou das redes do prefeito são identificadas como comunicados da fonte e não confirmam, por si só, a execução do que anunciam.</p>
-  <div class="filters" style="margin-top:14px">
-    <button class="chip on" data-s="" type="button">Todas</button>
-    <button class="chip" data-s="concluida" type="button">Concluídas</button>
-    <button class="chip" data-s="andamento" type="button">Em andamento</button>
-    <button class="chip" data-s="anunciada" type="button">Anunciadas</button>
-    <button class="chip" data-s="comunicado" type="button">Comunicados da fonte</button>
+  <div class="filters" style="margin-top:14px" role="group" aria-label="Filtrar ações por situação">
+    <button class="chip on" data-s="" type="button" aria-pressed="true">Todas</button>
+    <button class="chip" data-s="concluida" type="button" aria-pressed="false">Concluídas</button>
+    <button class="chip" data-s="andamento" type="button" aria-pressed="false">Em andamento</button>
+    <button class="chip" data-s="anunciada" type="button" aria-pressed="false">Anunciadas</button>
+    <button class="chip" data-s="comunicado" type="button" aria-pressed="false">Comunicados da fonte</button>
   </div>
+  <p class="sec-sub" id="acoes-status" role="status" aria-live="polite" aria-atomic="true">Carregando ações…</p>
   <div id="acoes-lista"></div>
   <div class="note-box" style="margin-top:24px"><b>Regras desta seção</b>
     <p>Comunicados são resumos atribuídos à publicação original, com data e link; não são confirmação independente da execução. Registros oficiais e comunicados ficam identificados por sua fonte. Opiniões de moradores aparecem separadas, com fonte e data. A seção não classifica governos; quando uma ação não foi corroborada, isso não deve ser interpretado como confirmação.</p>

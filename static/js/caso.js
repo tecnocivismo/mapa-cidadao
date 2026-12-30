@@ -10,7 +10,12 @@
     reincidencia: "Reincidência"
   };
 
-  function fotoUrl(f) { return "/api/mapa/fotos/" + f.id; }
+  function fotoUrl(f) { return MC.fotoUrl(f && f.id); }
+  function dataHtml(value) { return MC.esc(MC.fmtData(value)); }
+  function apoiosValidos(value) {
+    var n = Number(value);
+    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  }
 
   function statusStamp(s, big) {
     var st = MC.status(s);
@@ -24,10 +29,11 @@
       d.eventos.forEach(function (e) {
         var extra = "";
         if (e.oficio_protocolo) extra = ' · ' + MC.esc(e.oficio_protocolo);
-        if (e.fonte_url) extra += ' · <a class="ref" href="' + MC.esc(e.fonte_url) + '" target="_blank" rel="noopener">fonte ↗</a>';
+        var fonte = MC.externalUrl(e.fonte_url);
+        if (fonte) extra += ' · <a class="ref" href="' + MC.esc(fonte) + '" target="_blank" rel="noopener noreferrer">fonte ↗</a>';
         itens.push({
           t: EV[e.tipo] || e.tipo,
-          d: MC.fmtData(e.data) + extra,
+          d: dataHtml(e.data) + extra,
           txt: e.descricao || "",
           ok: e.tipo === "resolvido" || e.tipo === "resposta"
         });
@@ -35,7 +41,7 @@
       return itens;
     }
     itens.push({
-      t: "Reportado", d: MC.fmtData(p.data_relato),
+      t: "Reportado", d: dataHtml(p.data_relato),
       txt: "Relato aberto com foto e localização." + (p.afeta ? " Impacto informado: " + MC.esc(p.afeta) + "." : ""),
       ok: true
     });
@@ -43,7 +49,7 @@
       var o = d.oficios[0];
       itens.push({
         t: "Notificado à autoridade",
-        d: MC.fmtData(o.data_envio) + " · " + MC.esc(o.orgao) + " · " + MC.esc(o.protocolo),
+        d: dataHtml(o.data_envio) + " · " + MC.esc(o.orgao) + " · " + MC.esc(o.protocolo),
         txt: 'Ofício enviado. <a class="ref" href="/prefeitura/">Acompanhar prazo →</a>'
       });
     } else {
@@ -54,13 +60,13 @@
       itens.push({
         t: "Indicação na Câmara",
         d: (ind.vereador ? MC.esc(ind.vereador) + " · " : "") + MC.esc(ind.tipo) + " nº " + MC.esc(ind.numero) + "/" + MC.esc(ind.ano),
-        txt: 'Pedido ao Executivo. A indicação não mostra, sozinha, se o problema foi atendido. <a class="ref" href="' + MC.leisUrl(ind.slug) + '" target="_blank" rel="noopener">Ler no site de leis ↗</a>'
+        txt: 'Pedido ao Executivo. A indicação não mostra, sozinha, se o problema foi atendido. <a class="ref" href="' + MC.esc(MC.leisUrl(ind.slug)) + '" target="_blank" rel="noopener noreferrer">Ler no site de leis ↗</a>'
       });
     } else {
       itens.push({ t: "Indicação na Câmara", d: "Sem indicação vinculada", txt: "Se houver indicação sobre o tema, ela será vinculada a este caso." });
     }
     if (p.status === "resolvido") {
-      itens.push({ t: "Resolvido", d: p.data_resolucao ? MC.fmtData(p.data_resolucao) : "Verificado pela comunidade", txt: "Foto do depois registrada e verificada.", ok: true });
+      itens.push({ t: "Resolvido", d: p.data_resolucao ? dataHtml(p.data_resolucao) : "Verificado pela comunidade", txt: "Foto do depois registrada e verificada.", ok: true });
     } else {
       itens.push({ t: "Resolvido", d: "Pendente", txt: "Só é marcado como resolvido com foto comprobatória." });
     }
@@ -73,7 +79,7 @@
       return '<p><strong>' + MC.esc(i.tipo) + ' nº ' + MC.esc(i.numero) + '/' + MC.esc(i.ano) + '</strong>' +
         (i.vereador ? ' · ' + MC.esc(i.vereador) : "") +
         '.<br>' + MC.esc(i.ementa || "") +
-        '<br><a class="ref" href="' + MC.leisUrl(i.slug) + '" target="_blank" rel="noopener">Ler a indicação no site de leis ↗</a></p>';
+        '<br><a class="ref" href="' + MC.esc(MC.leisUrl(i.slug)) + '" target="_blank" rel="noopener noreferrer">Ler a indicação no site de leis ↗</a></p>';
     }).join("") + '</div>';
   }
 
@@ -82,9 +88,9 @@
     return '<div class="note-box"><b>Ofícios enviados</b>' + d.oficios.map(function (o) {
       var e = MC.estadoOficio(o);
       return '<p><strong>' + MC.esc(o.protocolo) + '</strong> · ' + MC.esc(o.orgao) +
-        '<br>Enviado em ' + MC.fmtData(o.data_envio) + ' · prazo de ' + o.prazo_dias + ' dias' +
+        '<br>Enviado em ' + dataHtml(o.data_envio) + ' · prazo de ' + MC.esc(o.prazo_dias) + ' dias' +
         '<br><span style="color:' + e.color + ';font-weight:600">' + e.label + '</span>' +
-        (o.resposta_data ? ' em ' + MC.fmtData(o.resposta_data) : "") + '</p>';
+        (o.resposta_data ? ' em ' + dataHtml(o.resposta_data) : "") + '</p>';
     }).join("") + '</div>';
   }
 
@@ -92,7 +98,7 @@
     if (!d.acoes || !d.acoes.length) return "";
     return '<div class="note-box"><b>O que a prefeitura está fazendo</b>' + d.acoes.map(function (a) {
       var opin = (d.opinioes || []).filter(function (o) { return o.acao_id === a.id; });
-      return '<p><strong>' + MC.esc(a.titulo) + '</strong> · ' + MC.esc(a.status) + ' · ' + MC.fmtData(a.data) +
+      return '<p><strong>' + MC.esc(a.titulo) + '</strong> · ' + MC.esc(a.status) + ' · ' + dataHtml(a.data) +
         '<br>' + MC.esc(a.fato || "") +
         (a.versao_prefeitura ? '<br><em>Versão da prefeitura:</em> ' + MC.esc(a.versao_prefeitura) : "") +
         (a.proximos_passos ? '<br><em>Próximos passos:</em> ' + MC.esc(a.proximos_passos) : "") +
@@ -105,36 +111,40 @@
     var soltas = (d.opinioes || []).filter(function (o) { return !o.acao_id; });
     if (!soltas.length) return "";
     return '<div class="note-box"><b>Opiniões de moradores</b>' + soltas.map(function (o) {
-      return '<p>' + MC.esc(o.texto) + (o.data ? ' <span style="color:var(--mute);font-size:12px">(' + MC.fmtData(o.data) + ')</span>' : '') +
-        (o.fonte_url ? ' <a class="ref" href="' + MC.esc(o.fonte_url) + '" target="_blank" rel="noopener">fonte ↗</a>' : '') + '</p>';
+      var fonte = MC.externalUrl(o.fonte_url);
+      return '<p>' + MC.esc(o.texto) + (o.data ? ' <span style="color:var(--mute);font-size:12px">(' + dataHtml(o.data) + ')</span>' : '') +
+        (fonte ? ' <a class="ref" href="' + MC.esc(fonte) + '" target="_blank" rel="noopener noreferrer">fonte ↗</a>' : '') + '</p>';
     }).join("") + '</div>';
   }
 
   function render(d) {
     var p = d.problema;
     var st = MC.status(p.status);
+    var apoios = apoiosValidos(p.apoios);
     var fotos = d.fotos || [];
     var primeira = fotos[0];
-    var mainFoto = primeira
-      ? '<div class="photo"><img src="' + fotoUrl(primeira) + '" alt="Foto do caso ' + MC.esc(p.codigo) + '"></div>'
+    var primeiraUrl = fotoUrl(primeira);
+    var mainFoto = primeiraUrl
+      ? '<div class="photo"><img src="' + MC.esc(primeiraUrl) + '" alt="Foto do caso ' + MC.esc(p.codigo) + '"></div>'
       : '<div class="photo">' + MC.catEmoji(p.categoria) + '</div>';
-    var caption = primeira
-      ? "Foto registrada em " + MC.fmtData(primeira.data_foto || p.data_relato) + ". Localização: " + MC.esc(p.bairro) + "."
+    var caption = primeiraUrl
+      ? "Foto registrada em " + dataHtml(primeira.data_foto || p.data_relato) + ". Localização: " + MC.esc(p.bairro) + "."
       : "Sem foto registrada para este caso.";
-    var galeria = fotos.length > 1
-      ? '<div class="gallery">' + fotos.slice(1).map(function (f) {
-          return '<figure><img src="' + fotoUrl(f) + '" alt=""><figcaption>' + MC.esc(f.tipo) + ' · ' + MC.fmtData(f.data_foto || "") + '</figcaption></figure>';
-        }).join("") + '</div>'
-      : "";
+    var imagensGaleria = fotos.slice(1).map(function (f) {
+      var url = fotoUrl(f);
+      if (!url) return "";
+      return '<figure><img src="' + MC.esc(url) + '" alt="Foto do tipo ' + MC.esc(f.tipo) + ' do caso ' + MC.esc(p.codigo) + '"><figcaption>' + MC.esc(f.tipo) + ' · ' + dataHtml(f.data_foto || "") + '</figcaption></figure>';
+    }).filter(Boolean);
+    var galeria = imagensGaleria.length ? '<div class="gallery">' + imagensGaleria.join("") + '</div>' : "";
 
     var itens = timelineItens(d);
     var facts = '<dl class="facts">' +
       '<dt>Afeta</dt><dd>' + MC.esc(p.afeta || "Não informado") + '</dd>' +
-      '<dt>Relatado</dt><dd>' + MC.fmtData(p.data_relato) + '</dd>' +
+      '<dt>Relatado</dt><dd>' + dataHtml(p.data_relato) + '</dd>' +
       '<dt>Categoria</dt><dd>' + MC.esc(p.categoria) + '</dd>' +
       '<dt>Bairro</dt><dd>' + MC.esc(p.bairro) + '</dd>' +
-      '<dt>Apoios</dt><dd>' + (p.apoios || 0) + ' ' + ((p.apoios === 1) ? "pessoa relatou" : "pessoas relataram") + ' o mesmo problema</dd>' +
-      (p.status === "resolvido" && p.data_resolucao ? '<dt>Resolvido em</dt><dd>' + MC.fmtData(p.data_resolucao) + '</dd>' : "") +
+      '<dt>Apoios</dt><dd>' + apoios + ' ' + (apoios === 1 ? "pessoa relatou" : "pessoas relataram") + ' o mesmo problema</dd>' +
+      (p.status === "resolvido" && p.data_resolucao ? '<dt>Resolvido em</dt><dd>' + dataHtml(p.data_resolucao) + '</dd>' : "") +
       '</dl>';
 
     var share = '<div class="acts">' +

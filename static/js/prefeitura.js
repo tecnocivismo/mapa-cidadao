@@ -14,12 +14,12 @@
     $("oficios").innerHTML = oficios.map(function (o) {
       var e = MC.estadoOficio(o);
       var prob = o.codigo
-        ? '<p style="margin:6px 0 0;font-size:15px">Sobre: <a href="' + MC.casoUrl(o.codigo) + '" style="font-family:var(--serif)">' + MC.esc(o.titulo) + '</a></p>'
+        ? '<p style="margin:6px 0 0;font-size:15px">Sobre: <a href="' + MC.esc(MC.casoUrl(o.codigo)) + '" style="font-family:var(--serif)">' + MC.esc(o.titulo) + '</a></p>'
         : "";
       return '<div class="ofi">' +
-        '<div class="days" style="color:' + e.color + '">' + o.dias + '<small>dias desde o envio</small></div>' +
+        '<div class="days" style="color:' + e.color + '">' + MC.esc(o.dias) + '<small>dias desde o envio</small></div>' +
         '<div><h4>' + MC.esc(o.orgao) + '</h4>' +
-        '<div class="meta">' + MC.esc(o.protocolo) + ' · enviado em ' + MC.fmtData(o.data_envio) + ' · prazo de ' + o.prazo_dias + ' dias</div>' +
+        '<div class="meta">' + MC.esc(o.protocolo) + ' · enviado em ' + MC.esc(MC.fmtData(o.data_envio)) + ' · prazo de ' + MC.esc(o.prazo_dias) + ' dias</div>' +
         prob + '</div>' +
         '<span class="stamp" style="color:' + e.color + ';border-color:' + e.color + ';font-size:11px">' + e.label + '</span>' +
         '</div>';
@@ -47,6 +47,9 @@
       if (filtroAcao === "comunicado") return ehComunicado(a);
       return !filtroAcao || (!ehComunicado(a) && a.status === filtroAcao);
     });
+    $("acoes-status").textContent = lista.length
+      ? lista.length + (lista.length === 1 ? " ação exibida." : " ações exibidas.")
+      : "Nenhuma ação registrada com esse filtro.";
     if (!lista.length) {
       $("acoes-lista").innerHTML = '<p class="empty">Nenhuma ação registrada com esse filtro.</p>';
       return;
@@ -54,23 +57,26 @@
     $("acoes-lista").innerHTML = lista.map(function (a) {
       var cor = classesAcao(a.status);
       var caso = a.problema_codigo
-        ? '<a class="ref" href="' + MC.casoUrl(a.problema_codigo) + '">Caso ' + MC.esc(a.problema_codigo) + ' ↗</a>'
+        ? '<a class="ref" href="' + MC.esc(MC.casoUrl(a.problema_codigo)) + '">Caso ' + MC.esc(a.problema_codigo) + ' ↗</a>'
         : "Sem caso relacionado";
       var opin = (a.opinioes || []).length
         ? a.opinioes.map(function (o) {
-            return MC.esc(o.texto) + (o.data ? ' <span style="color:var(--mute);font-size:12px">(' + MC.fmtData(o.data) + ')</span>' : "");
+            var urlOpiniao = MC.externalUrl(o.fonte_url);
+            return MC.esc(o.texto) + (o.data ? ' <span style="color:var(--mute);font-size:12px">(' + MC.esc(MC.fmtData(o.data)) + ')</span>' : "") +
+              (urlOpiniao ? ' <a class="ref" href="' + MC.esc(urlOpiniao) + '" target="_blank" rel="noopener noreferrer">fonte ↗</a>' : "");
           }).join(" ")
         : "Nenhuma opinião registrada até agora.";
       var comunicado = ehComunicado(a);
       var rotuloFato = comunicado ? "Comunicado:" : "Fato:";
-      var fonte = a.fonte_url
+      var urlFonte = MC.externalUrl(a.fonte_url);
+      var fonte = urlFonte
         ? comunicado
-          ? '<p class="acao-fonte">Fonte: comunicado publicado no site pessoal do prefeito · <a href="' + MC.esc(a.fonte_url) + '" target="_blank" rel="noopener">ver publicação original ↗</a></p>'
-          : '<a class="ref" href="' + MC.esc(a.fonte_url) + '" target="_blank" rel="noopener">' + MC.esc(a.fonte_nome || "fonte") + ' ↗</a>'
+          ? '<p class="acao-fonte">Fonte: comunicado publicado no site pessoal do prefeito · <a href="' + MC.esc(urlFonte) + '" target="_blank" rel="noopener noreferrer">ver publicação original ↗</a></p>'
+          : '<a class="ref" href="' + MC.esc(urlFonte) + '" target="_blank" rel="noopener noreferrer">' + MC.esc(a.fonte_nome || "fonte") + ' ↗</a>'
         : "";
       return '<article class="acao">' +
         '<div class="acao-top"><span class="stamp ' + cor + '">' + labelAcao(a) + '</span>' +
-        '<span class="meta">' + MC.fmtData(a.data) + ' · ' + MC.esc(a.tipo) + ' · ' + MC.esc(a.esfera) + '</span></div>' +
+        '<span class="meta">' + MC.esc(MC.fmtData(a.data)) + ' · ' + MC.esc(a.tipo) + ' · ' + MC.esc(a.esfera) + '</span></div>' +
         '<h3>' + MC.esc(a.titulo) + '</h3>' +
         '<p class="fato"><b>' + rotuloFato + '</b> ' + MC.esc(a.fato || "") +
         '</p>' + fonte +
@@ -85,8 +91,10 @@
   function iniciarEventos() {
     Array.prototype.forEach.call(document.querySelectorAll("#v-acoes .chip"), function (b) {
       b.addEventListener("click", function () {
-        Array.prototype.forEach.call(document.querySelectorAll("#v-acoes .chip"), function (c) { c.classList.remove("on"); });
-        b.classList.add("on");
+        Array.prototype.forEach.call(document.querySelectorAll("#v-acoes .chip"), function (c) {
+          c.classList.toggle("on", c === b);
+          c.setAttribute("aria-pressed", c === b ? "true" : "false");
+        });
         filtroAcao = b.getAttribute("data-s") || "";
         renderAcoes();
       });
@@ -103,6 +111,7 @@
       renderAcoes();
     }).catch(function () {
       $("of-status").textContent = "Não foi possível carregar os dados.";
+      $("acoes-status").textContent = "Não foi possível carregar as ações.";
       $("oficios").innerHTML = '<p class="empty">Recarregue a página em instantes.</p>';
       $("acoes-lista").innerHTML = '<p class="empty">Recarregue a página em instantes.</p>';
     });

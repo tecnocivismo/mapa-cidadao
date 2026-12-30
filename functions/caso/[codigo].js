@@ -28,6 +28,18 @@ function resumo(texto, limite = 160) {
   return t.length > limite ? t.slice(0, limite - 1).trim() + "…" : t;
 }
 
+function fotoUrl(id) {
+  const valor = String(id == null ? "" : id);
+  return /^[1-9]\d*$/.test(valor) && Number.isSafeInteger(Number(valor))
+    ? `/api/mapa/fotos/${valor}`
+    : null;
+}
+
+function apoiosValidos(valor) {
+  const n = Number(valor);
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+
 function head({ title, desc, canonical, image, tipo }) {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -71,7 +83,7 @@ function cabecalho() {
   </a>
   <div class="tagline">Mapeie, cobre, resolva. A cidade visível para todos.</div>
 </div></div></header>
-<nav><div class="wrap">
+<nav aria-label="Navegação principal"><div class="wrap">
   <a href="/">Painel e mapa</a>
   <a href="/camara/">Câmara (legislativo)</a>
   <a href="/prefeitura/">Prefeitura (executivo)</a>
@@ -83,18 +95,20 @@ function rodape() {
   return `<footer><div class="wrap">
   <div><strong>Mapa Cidadão Pinheiro</strong> · projeto cidadão independente.<br>
   Não substitui os canais oficiais da prefeitura.</div>
-  <nav><div class="wrap"><a href="https://leis.tecnocivismo.com.br" target="_blank" rel="noopener">Site de leis</a><a href="/como-funciona/">Como funciona</a></div></nav>
+  <nav aria-label="Links complementares"><div class="wrap"><a href="https://leis.tecnocivismo.com.br" target="_blank" rel="noopener noreferrer">Site de leis</a><a href="/como-funciona/">Como funciona</a></div></nav>
 </div></footer>`;
 }
 
 function resumoServer(d) {
   const p = d.problema;
   const st = STATUS[p.status] || STATUS.nao;
-  const foto = d.fotos && d.fotos[0]
-    ? `<div class="photo"><img src="/api/mapa/fotos/${d.fotos[0].id}" alt="Foto do caso ${esc(p.codigo)}"></div>`
+  const primeira = d.fotos && d.fotos[0];
+  const urlFoto = primeira ? fotoUrl(primeira.id) : null;
+  const foto = urlFoto
+    ? `<div class="photo"><img src="${urlFoto}" alt="Foto do caso ${esc(p.codigo)}"></div>`
     : `<div class="photo">${EMOJI[p.categoria] || "📍"}</div>`;
-  const caption = d.fotos && d.fotos[0]
-    ? `Foto registrada em ${fmtData(d.fotos[0].data_foto || p.data_relato)}. Localização: ${esc(p.bairro)}.`
+  const caption = urlFoto
+    ? `Foto registrada em ${esc(fmtData(primeira.data_foto || p.data_relato))}. Localização: ${esc(p.bairro)}.`
     : "Sem foto registrada para este caso.";
   return `<div class="detail">
   <div>${foto}<p class="caption">${esc(caption)}</p></div>
@@ -105,10 +119,10 @@ function resumoServer(d) {
     <span class="stamp ${st.bg}" style="font-size:12px">${st.l}</span>
     <dl class="facts">
       <dt>Afeta</dt><dd>${esc(p.afeta || "Não informado")}</dd>
-      <dt>Relatado</dt><dd>${fmtData(p.data_relato)}</dd>
+      <dt>Relatado</dt><dd>${esc(fmtData(p.data_relato))}</dd>
       <dt>Categoria</dt><dd>${esc(p.categoria)}</dd>
       <dt>Bairro</dt><dd>${esc(p.bairro)}</dd>
-      <dt>Apoios</dt><dd>${p.apoios || 0} pessoas relataram o mesmo problema</dd>
+      <dt>Apoios</dt><dd>${apoiosValidos(p.apoios)} pessoas relataram o mesmo problema</dd>
     </dl>
     <p class="sec-sub">Carregando fotos, mapa, linha do tempo e compartilhamento…</p>
   </div>
@@ -126,8 +140,8 @@ export async function onRequestGet({ request, env, params }) {
       canonical: `${origin}/`,
       image: `${origin}/og.png`,
       tipo: "website"
-    }) + `<body>${cabecalho()}<main><div class="wrap"><section class="view on">
-      <div class="kicker">Erro 404</div><h2 class="page-title">Caso não encontrado</h2>
+    }) + `<body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>${cabecalho()}<main id="conteudo" tabindex="-1"><div class="wrap"><section class="view on">
+      <div class="kicker">Erro 404</div><h1 class="page-title">Caso não encontrado</h1>
       <p class="sec-sub">Confira o código, no formato MC-0003, ou volte ao painel.</p>
       <p><a class="btn line" href="/">← Voltar ao painel</a></p>
     </section></div></main>${rodape()}</body></html>`, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
@@ -148,8 +162,8 @@ export async function onRequestGet({ request, env, params }) {
       canonical: `${origin}/caso/${encodeURIComponent(codigo)}/`,
       image: `${origin}/og.png`,
       tipo: "website"
-    }) + `<body>${cabecalho()}<main><div class="wrap"><section class="view on">
-      <div class="kicker">Erro 404</div><h2 class="page-title">Caso não encontrado</h2>
+    }) + `<body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>${cabecalho()}<main id="conteudo" tabindex="-1"><div class="wrap"><section class="view on">
+      <div class="kicker">Erro 404</div><h1 class="page-title">Caso não encontrado</h1>
       <p class="sec-sub">O caso ${esc(codigo)} não está publicado. Confira o código ou volte ao painel.</p>
       <p><a class="btn line" href="/">← Voltar ao painel</a></p>
     </section></div></main>${rodape()}</body></html>`, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
@@ -159,7 +173,7 @@ export async function onRequestGet({ request, env, params }) {
   const st = STATUS[p.status] || STATUS.nao;
   const canonical = `${origin}/caso/${encodeURIComponent(p.codigo)}/`;
   const imagem = detalhe.fotos && detalhe.fotos[0]
-    ? `${origin}/api/mapa/fotos/${detalhe.fotos[0].id}`
+    ? `${origin}${fotoUrl(detalhe.fotos[0].id) || "/og.png"}`
     : `${origin}/og.png`;
   const desc = resumo(p.descricao) || `${p.categoria} · ${p.bairro} · ${st.l}.`;
   const titulo = `${p.titulo} · ${p.codigo}`;
@@ -167,8 +181,9 @@ export async function onRequestGet({ request, env, params }) {
 
   const html = `${head({ title: titulo, desc, canonical, image: imagem, tipo: "article" })}
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 ${cabecalho()}
-<main><div class="wrap">
+<main id="conteudo" tabindex="-1"><div class="wrap">
   <p style="margin:18px 0 0"><a href="/" class="mono" style="font-size:13px">← voltar ao painel</a></p>
   <div id="caso-root">${resumoServer(detalhe)}</div>
 </div></main>
