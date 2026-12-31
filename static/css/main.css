@@ -8,7 +8,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-wrap:break-word;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 button{font:inherit;color:inherit}
 a{color:var(--ink)}
@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
 .brand small{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:4px}
 .tagline{font:italic 400 17px var(--serif);color:var(--mute);margin-top:6px}
 nav{border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 nav a{padding:11px 0;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap;font-size:15px}
 nav a.on,nav a:hover{color:var(--ink);border-color:var(--ink)}
 .btn{background:var(--nao);color:#1C1C1A;border:0;padding:11px 16px;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.05em;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
@@ -147,13 +147,13 @@ h3.sec{font:700 22px var(--serif);margin:0 0 4px}
 .note-box p{margin:6px 0 0}
 
 /* Câmara */
-.ledger{width:100%;border-collapse:collapse;background:var(--card);border:1.5px solid var(--ink);font-size:14.5px}
+.ledger{width:100%;min-width:680px;border-collapse:collapse;background:var(--card);border:1.5px solid var(--ink);font-size:14.5px}
 .ledger th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px;border-bottom:1.5px solid var(--ink);background:var(--paper);color:var(--mute)}
 .ledger td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .ledger tr.old td{background:#302624}
 .ledger tr.old td:first-child{box-shadow:inset 4px 0 var(--nao)}
 .warn{display:block;font:600 11px var(--mono);text-transform:uppercase;color:var(--nao);margin-top:4px}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1.5px solid var(--ink);margin:18px 0;background:var(--card);max-width:640px}
 .kpi-row div{padding:12px;border-right:1px solid var(--ink)}
 .kpi-row div:last-child{border:0}
@@ -206,4 +206,11 @@ footer nav .wrap{padding:0;gap:14px;flex-wrap:wrap}
   .brand{font-size:38px}
   .hero-title{font-size:36px}
   #mapa-main{height:380px}
+  .list{max-height:none}
+  .ledger td,.ticket h4,.detail h1,.facts dd{overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+  .brand{font-size:32px}
+  .nums b{font-size:34px}
+  .ledger{min-width:620px}
 }
