@@ -5,7 +5,7 @@
     <div>
       <div class="kicker">Painel da cidade</div>
       <h1 class="hero-title" id="manchete">Carregando os problemas…</h1>
-      <p>Cada problema tem foto, endereço e uma história pública: quem reportou, quando a prefeitura foi avisada, se a Câmara já cobrou e se alguém resolveu. Escolha um ponto no mapa ou um caso na lista para ver a ficha completa.</p>
+      <p>Cada problema tem foto, endereço e uma história pública: quem reportou, quando a prefeitura foi avisada, o que ela respondeu e se alguém resolveu. Escolha um ponto no mapa ou um caso na lista para ver a ficha completa.</p>
       <div class="acts">
         <a class="btn" href="https://forms.gle/cgoQh2tKFUuDSM2L8" target="_blank" rel="noopener noreferrer">Relatar um problema</a>
         <a class="btn line" href="https://chat.whatsapp.com/DXHnpiTjoqW5GYlx5ihYzC" target="_blank" rel="noopener noreferrer">Acompanhar no WhatsApp</a>
@@ -16,7 +16,6 @@
       <div><b id="c-total">—</b><span>Problemas</span></div>
       <div><b id="c-notif">—</b><span>Notificados</span></div>
       <div><b id="c-resolv">—</b><span>Resolvidos</span></div>
-      <div><b id="c-cam">—</b><span>Com indicação na Câmara</span></div>
     </div>
   </div>
 
@@ -41,9 +40,6 @@
         <button class="chip" data-s="resolvido" type="button" aria-pressed="false">Resolvido</button>
       </div>
       <div class="filters">
-        <button class="chip" id="f-cam" data-cam="1" type="button" aria-pressed="false">Só com indicação na Câmara</button>
-      </div>
-      <div class="filters">
         <select id="f-ord" aria-label="Ordenação">
           <option value="recentes">Mais recentes</option>
           <option value="antigos">Mais antigos</option>
@@ -59,7 +55,7 @@
         <h3 class="sec">Mapa da cidade</h3>
         <label class="toggle"><input type="checkbox" id="toggle-acoes"> mostrar ações da prefeitura</label>
       </div>
-      <p class="sec-sub">Pinos coloridos pela situação. Quadradinho azul = indicação de vereador.</p>
+      <p class="sec-sub">Pinos coloridos pela situação. Quadradinho = ação da prefeitura.</p>
       <div class="mapbox">
         <div id="mapa-main" role="region" aria-label="Mapa interativo dos casos publicados em Pinheiro"></div>
         <div class="mapcap"><span>Pinheiro · MA</span><span>Arraste para explorar · clique no pino</span></div>
@@ -68,7 +64,6 @@
         <span><i style="background:var(--nao)"></i>Não notificado</span>
         <span><i style="background:var(--notif)"></i>Notificado</span>
         <span><i style="background:var(--resolv)"></i>Resolvido</span>
-        <span><i class="sq" style="background:var(--cam)"></i>Indicação na Câmara</span>
         <span><i class="sq" style="background:var(--cam);border-radius:50%"></i>Ação da prefeitura</span>
       </div>
 

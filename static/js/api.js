@@ -11,8 +11,6 @@ window.MC = (function () {
     "Iluminação": "💡", "Segurança": "🚸", "Meio Ambiente": "🌳", "Outros": "📍"
   };
 
-  var LEIS = window.MC_LEIS || "https://leis.tecnocivismo.com.br";
-
   function getJSON(url) {
     return fetch(url, { headers: { Accept: "application/json" } }).then(function (r) {
       if (!r.ok) {
@@ -54,14 +52,6 @@ window.MC = (function () {
   function catEmoji(c) { return EMOJI[c] || "📍"; }
 
   function casoUrl(codigo) { return "/caso/" + encodeURIComponent(codigo) + "/"; }
-
-  function leisUrl(slug) {
-    var base = LEIS + "/proposicoes/";
-    if (!slug) return base;
-    var valor = String(slug);
-    if (!/^[A-Za-z0-9_-]+$/.test(valor)) return base;
-    return base + encodeURIComponent(valor) + "/";
-  }
 
   function externalUrl(value) {
     try {
@@ -119,9 +109,9 @@ window.MC = (function () {
   }
 
   return {
-    STATUS: STATUS, LEIS: LEIS,
+    STATUS: STATUS,
     getJSON: getJSON, esc: esc, fmtData: fmtData, diasDesde: diasDesde,
-    status: status, catEmoji: catEmoji, casoUrl: casoUrl, leisUrl: leisUrl,
+    status: status, catEmoji: catEmoji, casoUrl: casoUrl,
     externalUrl: externalUrl, fotoUrl: fotoUrl, capaUrl: capaUrl,
     estadoOficio: estadoOficio, shareWhatsApp: shareWhatsApp, copiar: copiar,
     compartilhar: compartilhar, setRodapeData: setRodapeData

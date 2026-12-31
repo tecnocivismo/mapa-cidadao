@@ -2,7 +2,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var dados = [];
-  var estado = { categoria: "", bairro: "", status: "", cam: false, ordem: "recentes" };
+  var estado = { categoria: "", bairro: "", status: "", ordem: "recentes" };
   var mapa = null;
 
   function lerURL() {
@@ -10,7 +10,6 @@
     estado.categoria = q.get("categoria") || "";
     estado.bairro = q.get("bairro") || "";
     estado.status = q.get("status") || "";
-    estado.cam = q.get("cam") === "1";
     estado.ordem = q.get("ordem") === "antigos" ? "antigos" : "recentes";
   }
 
@@ -19,7 +18,6 @@
     if (estado.categoria) q.set("categoria", estado.categoria);
     if (estado.bairro) q.set("bairro", estado.bairro);
     if (estado.status) q.set("status", estado.status);
-    if (estado.cam) q.set("cam", "1");
     if (estado.ordem !== "recentes") q.set("ordem", estado.ordem);
     var s = q.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
@@ -30,7 +28,6 @@
       if (estado.categoria && p.categoria !== estado.categoria) return false;
       if (estado.bairro && p.bairro !== estado.bairro) return false;
       if (estado.status && p.status !== estado.status) return false;
-      if (estado.cam && !p.tem_indicacao) return false;
       return true;
     });
     out.sort(function (a, b) {
@@ -46,11 +43,9 @@
     var total = dados.length;
     var notif = dados.filter(function (p) { return p.tem_oficio; }).length;
     var resol = dados.filter(function (p) { return p.status === "resolvido"; }).length;
-    var cam = dados.filter(function (p) { return p.tem_indicacao; }).length;
     $("c-total").textContent = total;
     $("c-notif").textContent = notif;
     $("c-resolv").textContent = resol;
-    $("c-cam").textContent = cam;
     if (!total) {
       $("manchete").textContent = "Nenhum problema publicado ainda.";
     } else {
@@ -76,8 +71,6 @@
         '<div><div class="meta">' + MC.esc(p.codigo) + ' · ' + MC.esc(p.bairro) + ' · ' + aberto + '</div>' +
         '<h4>' + MC.esc(p.titulo) + '</h4>' +
         '<div class="stamps"><span class="stamp ' + st.st + '">' + st.l + '</span>' +
-        (p.tem_indicacao ? '<span class="stamp st-cam">Na Câmara</span>' : "") +
-        (p.status === "resolvido" ? "" : "") +
         '</div></div></button>';
     }).join("");
     Array.prototype.forEach.call($("lista").querySelectorAll(".ticket"), function (b) {
@@ -174,12 +167,6 @@
     Array.prototype.forEach.call(document.querySelectorAll("#f-status .chip"), function (b) {
       b.addEventListener("click", function () { alternarStatus(b); });
     });
-    $("f-cam").addEventListener("click", function () {
-      estado.cam = !estado.cam;
-      this.classList.toggle("on", estado.cam);
-      this.setAttribute("aria-pressed", estado.cam ? "true" : "false");
-      render();
-    });
     $("btn-csv").addEventListener("click", csv);
     $("toggle-acoes").addEventListener("change", function () {
       if (mapa) mapa.toggleAcoes(this.checked);
@@ -204,8 +191,6 @@
       popularBairros();
       $("f-cat").value = estado.categoria;
       $("f-ord").value = estado.ordem;
-      $("f-cam").classList.toggle("on", estado.cam);
-      $("f-cam").setAttribute("aria-pressed", estado.cam ? "true" : "false");
       var chip = document.querySelector('#f-status .chip[data-s="' + estado.status + '"]');
       if (chip) alternarStatus(chip); else render();
     }).catch(falhar);

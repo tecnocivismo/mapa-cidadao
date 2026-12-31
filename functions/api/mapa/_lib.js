@@ -15,23 +15,12 @@ export function erro(mensagem, status = 400) {
   return json({ erro: mensagem }, status);
 }
 
-export function slugProposicao(identificacao) {
-  if (!identificacao) return null;
-  return String(identificacao)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export async function getLista(env) {
   const problemas = await env.DB.prepare(
     `SELECT p.id AS pid, p.codigo, p.titulo, p.categoria, p.bairro, p.status,
             p.data_relato, p.data_resolucao, p.apoios,
             p.latitude AS lat, p.longitude AS lng,
             CAST(julianday('now') - julianday(p.data_relato) AS INTEGER) AS dias_aberto,
-            EXISTS(SELECT 1 FROM mapa_problema_materia x WHERE x.problema_id = p.id) AS tem_indicacao,
             EXISTS(SELECT 1 FROM mapa_oficios o WHERE o.problema_id = p.id) AS tem_oficio,
             (SELECT f.id FROM mapa_fotos f
               WHERE f.problema_id = p.id AND f.publicado = 1
@@ -70,7 +59,6 @@ export async function getLista(env) {
     lat: p.lat,
     lng: p.lng,
     dias_aberto: p.dias_aberto,
-    tem_indicacao: !!p.tem_indicacao,
     tem_oficio: !!p.tem_oficio,
     capa: p.capa_id ? `/api/mapa/fotos/${p.capa_id}` : null,
     acoes: porProblema[p.pid] || []
@@ -102,7 +90,7 @@ export async function getDetalhe(env, codigo) {
   );
   if (!p) return null;
 
-  const [fotos, eventos, oficios, acoes, opinioes, indicacoes] = await Promise.all([
+  const [fotos, eventos, oficios, acoes, opinioes] = await Promise.all([
     todos(env,
       `SELECT id, tipo, data_foto
          FROM mapa_fotos
@@ -137,23 +125,7 @@ export async function getDetalhe(env, codigo) {
                 SELECT id FROM mapa_acoes WHERE problema_id = ? AND publicado = 1))
         ORDER BY data DESC, id DESC
         LIMIT ?`,
-      p.id, p.id, LIMITE),
-    todos(env,
-      `SELECT m.id AS materia_id, m.tipo, m.numero, m.ano, m.ementa,
-              pr.identificacao AS proposicao_identificacao,
-              (SELECT v.nome
-                 FROM materia_autor ma
-                 JOIN vereador v ON v.id = ma.vereador_id
-                WHERE ma.materia_id = m.id AND ma.autor_tipo = 'Vereador'
-                LIMIT 1) AS vereador
-         FROM mapa_problema_materia mpm
-         JOIN materia m ON m.id = mpm.materia_id
-         LEFT JOIN materia_proposicao mp ON mp.materia_id = m.id
-         LEFT JOIN proposicoes pr ON pr.id = mp.proposicao_id
-        WHERE mpm.problema_id = ?
-        ORDER BY m.ano DESC, m.numero DESC
-        LIMIT ?`,
-      p.id, LIMITE)
+      p.id, p.id, LIMITE)
   ]);
 
   return {
@@ -179,57 +151,7 @@ export async function getDetalhe(env, codigo) {
     eventos,
     oficios,
     acoes,
-    opinioes,
-    indicacoes: indicacoes.map((i) => ({
-      materia_id: i.materia_id,
-      tipo: i.tipo,
-      numero: i.numero,
-      ano: i.ano,
-      ementa: i.ementa,
-      vereador: i.vereador || null,
-      slug: slugProposicao(i.proposicao_identificacao)
-    }))
-  };
-}
-
-export async function getCamara(env) {
-  const rows = await todos(env,
-    `SELECT p.codigo, p.titulo, p.bairro, p.status, p.data_relato,
-            m.id AS materia_id, m.tipo, m.numero, m.ano, m.ementa,
-            pr.identificacao AS proposicao_identificacao,
-            (SELECT v.nome
-               FROM materia_autor ma
-               JOIN vereador v ON v.id = ma.vereador_id
-              WHERE ma.materia_id = m.id AND ma.autor_tipo = 'Vereador'
-              LIMIT 1) AS vereador
-       FROM mapa_problema_materia mpm
-       JOIN mapa_problemas p ON p.id = mpm.problema_id AND p.publicado = 1
-       JOIN materia m ON m.id = mpm.materia_id
-       LEFT JOIN materia_proposicao mp ON mp.materia_id = m.id
-       LEFT JOIN proposicoes pr ON pr.id = mp.proposicao_id
-      ORDER BY p.data_relato DESC, m.ano DESC, m.numero DESC
-      LIMIT ?`,
-    LIMITE);
-
-  const atualizado = await primeira(env,
-    `SELECT MAX(data_relato) AS d FROM mapa_problemas WHERE publicado = 1`);
-
-  return {
-    atualizado_em: (atualizado && atualizado.d) || null,
-    itens: rows.map((r) => ({
-      codigo: r.codigo,
-      titulo: r.titulo,
-      bairro: r.bairro,
-      status: r.status,
-      data_relato: r.data_relato,
-      materia_id: r.materia_id,
-      tipo: r.tipo,
-      numero: r.numero,
-      ano: r.ano,
-      ementa: r.ementa,
-      vereador: r.vereador || null,
-      slug: slugProposicao(r.proposicao_identificacao)
-    }))
+    opinioes
   };
 }
 

@@ -50,12 +50,6 @@ MC.criarMapa = function (container, opts) {
     var selos = elemento("div");
     selos.style.marginTop = "5px";
     selos.appendChild(elemento("span", "stamp " + st.st, st.l));
-    if (p.tem_indicacao) {
-      var cam = elemento("span", "stamp st-cam", "Na Câmara");
-      cam.style.marginTop = "4px";
-      selos.appendChild(document.createTextNode(" "));
-      selos.appendChild(cam);
-    }
     popup.appendChild(selos);
     var link = elemento("a", "", "Abrir a ficha →");
     link.href = MC.casoUrl(p.codigo);
@@ -76,7 +70,7 @@ MC.criarMapa = function (container, opts) {
   function pinProblema(p, i) {
     var st = MC.status(p.status);
     var html = '<div class="map-pin ' + (p.status === "notif" ? "notif" : "") + '" style="--pin:' + st.color + '">' +
-      '<span>' + (i + 1) + '</span>' + (p.tem_indicacao ? '<i class="map-pin-cam"></i>' : "") + '</div>';
+      '<span>' + (i + 1) + '</span></div>';
     var icon = L.divIcon({ className: "map-pin-wrap", html: html, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16] });
     var m = L.marker([p.lat, p.lng], { icon: icon, title: p.titulo });
     m.bindPopup(popupProblema(p));

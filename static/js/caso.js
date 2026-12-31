@@ -4,7 +4,6 @@
     reportado: "Reportado",
     notificado: "Notificado à autoridade",
     resposta: "Resposta da autoridade",
-    indicacao: "Indicação na Câmara",
     acao: "Ação da prefeitura",
     resolvido: "Resolvido",
     reincidencia: "Reincidência"
@@ -55,32 +54,12 @@
     } else {
       itens.push({ t: "Notificado à autoridade", d: "Ainda não notificado", txt: "Quando for enviado, o ofício e o protocolo aparecem aqui." });
     }
-    if (d.indicacoes && d.indicacoes.length) {
-      var ind = d.indicacoes[0];
-      itens.push({
-        t: "Indicação na Câmara",
-        d: (ind.vereador ? MC.esc(ind.vereador) + " · " : "") + MC.esc(ind.tipo) + " nº " + MC.esc(ind.numero) + "/" + MC.esc(ind.ano),
-        txt: 'Pedido ao Executivo. A indicação não mostra, sozinha, se o problema foi atendido. <a class="ref" href="' + MC.esc(MC.leisUrl(ind.slug)) + '" target="_blank" rel="noopener noreferrer">Ler no site de leis ↗</a>'
-      });
-    } else {
-      itens.push({ t: "Indicação na Câmara", d: "Sem indicação vinculada", txt: "Se houver indicação sobre o tema, ela será vinculada a este caso." });
-    }
     if (p.status === "resolvido") {
       itens.push({ t: "Resolvido", d: p.data_resolucao ? dataHtml(p.data_resolucao) : "Verificado pela comunidade", txt: "Foto do depois registrada e verificada.", ok: true });
     } else {
       itens.push({ t: "Resolvido", d: "Pendente", txt: "Só é marcado como resolvido com foto comprobatória." });
     }
     return itens;
-  }
-
-  function blocoIndicacoes(d) {
-    if (!d.indicacoes || !d.indicacoes.length) return "";
-    return '<div class="note-box"><b>Indicações na Câmara</b>' + d.indicacoes.map(function (i) {
-      return '<p><strong>' + MC.esc(i.tipo) + ' nº ' + MC.esc(i.numero) + '/' + MC.esc(i.ano) + '</strong>' +
-        (i.vereador ? ' · ' + MC.esc(i.vereador) : "") +
-        '.<br>' + MC.esc(i.ementa || "") +
-        '<br><a class="ref" href="' + MC.esc(MC.leisUrl(i.slug)) + '" target="_blank" rel="noopener noreferrer">Ler a indicação no site de leis ↗</a></p>';
-    }).join("") + '</div>';
   }
 
   function blocoOficios(d) {
@@ -119,7 +98,6 @@
 
   function render(d) {
     var p = d.problema;
-    var st = MC.status(p.status);
     var apoios = apoiosValidos(p.apoios);
     var fotos = d.fotos || [];
     var primeira = fotos[0];
@@ -165,7 +143,7 @@
       '<p class="lede">' + MC.esc(p.descricao || "") + '</p>' +
       statusStamp(p.status, true) +
       facts +
-      blocoOficios(d) + blocoIndicacoes(d) + blocoAcoes(d) + blocoOpinioes(d) +
+      blocoOficios(d) + blocoAcoes(d) + blocoOpinioes(d) +
       '<h3 style="font:700 22px var(--serif);margin:20px 0 12px">Linha do tempo</h3>' +
       '<ol class="timeline">' + itens.map(function (i, n) {
         return '<li><div class="node ' + (i.ok ? "ok" : "") + '">' + (i.ok ? "✓" : (n + 1)) + '</div><div><b>' + MC.esc(i.t) + '</b>' +
