@@ -78,14 +78,13 @@ function cabecalho() {
 </div></div>
 <header class="mast"><div class="wrap"><div>
   <a class="brand" href="/" style="display:flex;align-items:center;gap:12px">
-    <img src="/brand-mapa-pinheiro.svg" width="46" height="46" alt="">
+    <img src="/favicon.svg" width="46" height="46" alt="">
     <span>Mapa <em>Cidadão</em><small>Pinheiro · MA</small></span>
   </a>
   <div class="tagline">Mapeie, cobre, resolva. A cidade visível para todos.</div>
 </div></div></header>
 <nav aria-label="Navegação principal"><div class="wrap">
   <a href="/">Painel e mapa</a>
-  <a href="/camara/">Câmara (legislativo)</a>
   <a href="/prefeitura/">Prefeitura (executivo)</a>
   <a href="/como-funciona/">Como funciona</a>
 </div></nav>`;

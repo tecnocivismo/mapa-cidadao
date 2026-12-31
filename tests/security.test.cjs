@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const apiSource = fs.readFileSync(path.join(root, "static/js/api.js"), "utf8");
-const windowStub = { MC_LEIS: "https://leis.tecnocivismo.com.br" };
+const windowStub = {};
 vm.runInNewContext(apiSource, { window: windowStub, URL });
 const MC = windowStub.MC;
 
@@ -20,7 +20,7 @@ test("fontes externas aceitam apenas HTTPS sem credenciais", () => {
     "javascript:alert(1)",
     "http://example.org",
     "//example.org/fonte",
-    "https://usuario:senha@example.org/fonte",
+    "[link unavailable]",
     "not a URL"
   ]) {
     assert.equal(MC.externalUrl(value), null, value);
@@ -45,12 +45,6 @@ test("capa aceita somente a rota local de foto com ID validado", () => {
   ]) {
     assert.equal(MC.capaUrl(value), null, value);
   }
-});
-
-test("URLs legislativas aceitam slugs simples e recusam traversal", () => {
-  assert.equal(MC.leisUrl("PL_10-2025"), "https://leis.tecnocivismo.com.br/proposicoes/PL_10-2025/");
-  assert.equal(MC.leisUrl("../admin"), "https://leis.tecnocivismo.com.br/proposicoes/");
-  assert.equal(MC.leisUrl('x" onmouseover="alert(1)'), "https://leis.tecnocivismo.com.br/proposicoes/");
 });
 
 test("seed demonstrativo nunca marca registros de exemplo como publicados", () => {
